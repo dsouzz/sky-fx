@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Meu Safe Place</title>
+  <style>
+      /* Registramos as variáveis CSS para que o navegador consiga animar as cores do gradiente */
+      @property --bg-color-1 { syntax: '<color>'; inherits: false; initial-value: #08131f; }
+      @property --bg-color-2 { syntax: '<color>'; inherits: false; initial-value: #16233f; }
+      @property --bg-color-3 { syntax: '<color>'; inherits: false; initial-value: #2f3569; }
+      @property --bg-color-4 { syntax: '<color>'; inherits: false; initial-value: #6b4d97; }
+      @property --bg-color-5 { syntax: '<color>'; inherits: false; initial-value: #b86b93; }
+      @property --bg-color-6 { syntax: '<color>'; inherits: false; initial-value: #f08a5d; }
+      
+      body, html {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        
+        /* Gradiente usando as variáveis */
+        background: linear-gradient(
+          180deg,
+          var(--bg-color-1) 0%,
+          var(--bg-color-2) 28%,
+          var(--bg-color-3) 50%,
+          var(--bg-color-4) 70%,
+          var(--bg-color-5) 88%,
+          var(--bg-color-6) 100%
+        );
+      
+        /* Transição aplicada diretamente nas variáveis de cor! */
+        transition: 
+          --bg-color-1 1s ease,
+          --bg-color-2 1s ease,
+          --bg-color-3 1s ease,
+          --bg-color-4 1s ease,
+          --bg-color-5 1s ease,
+          --bg-color-6 1s ease;
+      }
+      
+      /* 🌇 Tema Fim de Tarde */
+      body.theme-sunset {
+        --bg-color-1: #08131f;
+        --bg-color-2: #16233f;
+        --bg-color-3: #2f3569;
+        --bg-color-4: #6b4d97;
+        --bg-color-5: #b86b93;
+        --bg-color-6: #f08a5d;
+      }
+      
+      /* 🌌 Tema Noite Escura */
+      body.theme-night {
+        --bg-color-1: #0f172a;
+        --bg-color-2: #0b1120;
+        --bg-color-3: #090d18;
+        --bg-color-4: #070a12;
+        --bg-color-5: #05070e;
+        --bg-color-6: #030408;
+      }
+      
+      /* 🌃 Tema Madrugada Azul */
+      body.theme-deep-blue {
+        --bg-color-1: #091227;
+        --bg-color-2: #101e3d;
+        --bg-color-3: #172a53;
+        --bg-color-4: #212a5a;
+        --bg-color-5: #2e2a5f;
+        --bg-color-6: #252048;
+      }
+    
+    /* Estilização básica para o <select> no painel */
+    .panel-select {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 6px;
+      outline: none;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    
+    .panel-select option {
+      background: #0f172a;
+      color: #fff;
+    }
+    
+    /* Estilização do Canvas*/
+    canvas {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    /* Container principal do painel */
+    .panel-container {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      border-radius: 14px;
+      width: 44px;
+      height: 44px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+      transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), 
+                  height 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                  background 0.3s ease;
+    }
+    
+    /* Estado Expandido */
+    .panel-container.is-open {
+      width: 240px;
+      height: auto;
+      background: rgba(15, 23, 42, 0.85);
+    }
+    
+    /* Botão da Engrenagem */
+    .panel-trigger-btn {
+      width: 44px;
+      height: 44px;
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.8);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      outline: none;
+      transition: color 0.2s ease, transform 0.4s ease;
+    }
+    
+    .panel-trigger-btn:hover {
+      color: #fff;
+    }
+    
+    /* Gira a engrenagem quando aberto */
+    .panel-container.is-open .panel-trigger-btn {
+      transform: rotate(90deg);
+    }
+    
+    /* Corpo do painel (escondido por padrão) */
+    .panel-body {
+      opacity: 0;
+      padding: 0 16px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+    }
+    
+    .panel-container.is-open .panel-body {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    
+    .panel-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: #f2c14e;
+      margin-bottom: 2px;
+      letter-spacing: 0.5px;
+    }
+    
+    .panel-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    
+    .panel-row.panel-switch {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .panel-row label {
+      color: rgba(255, 255, 255, 0.7);
+    }
+    
+    /* Estilização básica do Slider */
+    input[type="range"] {
+      accent-color: #f2c14e;
+      cursor: pointer;
+    }
+    
+    /* Estilização básica do Checkbox */
+    input[type="checkbox"] {
+      accent-color: #f2c14e;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+    
+    /* Estilo para o botão de áudio dentro do painel */
+    .audio-control-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      outline: none;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+    
+    .audio-control-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+    
+    .audio-control-btn:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="rainCanvas"></canvas>
+  <div id="settingsPanel" class="panel-container">
+    
+    <button id="panelTriggerBtn" class="panel-trigger-btn" aria-label="Configurações">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+  
+    <div class="panel-body">
+      <span class="panel-title">Ajustes da Atmosfera</span>
+  
+      <div class="panel-row panel-switch">
+        <span>Música Lofi</span>
+        <button id="toggleBtn" class="audio-control-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+  
+      <div class="panel-row">
+        <label for="lofiVolumeInput">Volume do Lofi</label>
+        <input type="range" id="lofiVolumeInput" min="0" max="100" value="30">
+      </div>
+  
+      <div class="panel-row">
+        <label for="rainDensityInput">Gotas de Chuva</label>
+        <input type="range" id="rainDensityInput" min="50" max="600" value="250">
+      </div>
+  
+      <div class="panel-row panel-switch">
+        <span>Cometas</span>
+        <input type="checkbox" id="cometsToggleInput" checked>
+      </div>
+  
+      <div class="panel-row panel-switch">
+        <span>Relâmpagos</span>
+        <input type="checkbox" id="lightningToggleInput" checked>
+      </div>
+      
+      <div class="panel-row panel-switch">
+        <label for="themeSelect">Clima / Horário</label>
+        <select id="themeSelect" class="panel-select">
+          <option value="theme-sunset">Fim de Tarde</option>
+          <option value="theme-night">Noite Escura</option>
+          <option value="theme-deep-blue">Madrugada Azul</option>
+        </select>
+      </div>
+      
+    </div>
+  
+  </div>
+  
+  <div id="youtube-player" style="display: none;"></div>
+  
+  <script>
+  // Ícone de Som Ligado (Unmute)
+  const iconSoundOn = `
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+    </svg>
+  `;
+  
+  // Ícone de Mudo (Mute)
+  const iconSoundOff = `
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+  `;
+  
+  let player;
+  let isPlaying = false;
+  
+    // Carrega a API do youtube
+    var tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    var firstScriptTag = document.getElementsByTagName('script')[0];
+    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+    
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('youtube-player', {
+        height: '0',
+        width: '0',
+        videoId: 'DEWzT1geuPU',
+        playerVars: {
+          'playsinline': 1
+        },
+        events: {
+          'onReady': onPlayerReady
+        }
+      });
+    }
+    
+    function onPlayerReady(event) {
+      // Ajusta o volume para 30%
+      player.setVolume(30);
+      
+      const btn = document.getElementById('toggleBtn');
+      
+      // Configura o botão para dar play/pause quando clicado
+      btn.addEventListener('click', () => {
+        if (!isPlaying) {
+          player.playVideo();
+          btn.innerHTML = iconSoundOn;
+          isPlaying = true;
+        } else {
+          player.pauseVideo();
+          btn.innerHTML = iconSoundOff;
+          isPlaying = false;
+        }
+      });
+    }
+  </script>
+  
+  <script src="./script.js"></script>
+</body>
+</html>
